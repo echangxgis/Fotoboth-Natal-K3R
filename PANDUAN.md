@@ -140,6 +140,13 @@ npx serve .
 
 lalu buka alamat yang muncul. Syaratnya tetap `localhost` atau `https`.
 
+### 2.4 Kamera di browser HP
+
+Di HP, setelah memilih bingkai, muncul tombol **Depan** dan **Belakang** di
+bawah pratinjau. Tekan sesuai kamera yang dipakai. Pilihan tersimpan di HP itu.
+Tombol ini hanya muncul di perangkat sentuh; di laptop pakai **Ganti** atau
+**Panel Operator**.
+
 ### 2.3 Memakai kamera DSLR Canon EOS
 
 Browser tidak bisa memakai kamera EOS langsung dari port USB. Windows melihat

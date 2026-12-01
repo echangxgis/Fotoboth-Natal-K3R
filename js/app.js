@@ -432,18 +432,20 @@
     try {
       const raw = localStorage.getItem(CAM_KEY);
       const val = raw ? JSON.parse(raw) : null;
-      if (val && typeof val.deviceId === 'string' && val.deviceId) return val;
+      if (val && typeof val === 'object') return val;
     } catch (e) { /* ignore */ }
     return null;
   }
 
-  function saveCamPref(deviceId, label) {
+  function saveCamPref(deviceId, label, facing) {
     try {
-      if (deviceId) {
-        localStorage.setItem(CAM_KEY, JSON.stringify({ deviceId: deviceId, label: label || '' }));
-      } else {
-        localStorage.removeItem(CAM_KEY);
-      }
+      const prev = loadCamPref() || {};
+      const val = {
+        deviceId: (deviceId === undefined ? (prev.deviceId || '') : (deviceId || '')),
+        label: (label === undefined ? (prev.label || '') : (label || '')),
+        facing: (facing === undefined ? (prev.facing || 'user') : (facing || 'user'))
+      };
+      localStorage.setItem(CAM_KEY, JSON.stringify(val));
     } catch (e) { /* ignore */ }
   }
 
@@ -469,6 +471,32 @@
     el.title = state.camLabel || '';
   }
 
+  function updateCamFacingUI() {
+    const pref = loadCamPref() || {};
+    const hasDevice = !!pref.deviceId;
+    const facing = pref.facing || 'user';
+    $$('.cam-facing-btn').forEach(function (btn) {
+      btn.classList.toggle('active', !hasDevice && btn.dataset.facing === facing);
+    });
+  }
+
+  async function switchFacing(f) {
+    state.camLabel = 'Kamera ' + (f === 'environment' ? 'belakang' : 'depan');
+    saveCamPref('', '', f);
+    updateCamName();
+    updateCamFacingUI();
+    toast('Kamera ' + (f === 'environment' ? 'belakang' : 'depan') + ' disimpan.');
+    if (state.stream) {
+      stopCamera();
+      try {
+        await ensureCamera();
+        if (state.current === 'capture' && !state.busy) startSequence();
+      } catch (err) {
+        showCameraError(err);
+      }
+    }
+  }
+
   async function attachStream(stream, deviceId) {
     const video = $('#video');
     state.stream = stream;
@@ -490,15 +518,15 @@
     updateCamName();
   }
 
-  async function getStream(deviceId) {
+  async function getStream(deviceId, facing) {
     const video = deviceId
       ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1440 } }
-      : { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1440 } };
+      : { facingMode: { ideal: facing || 'user' }, width: { ideal: 1920 }, height: { ideal: 1440 } };
     try {
       return await navigator.mediaDevices.getUserMedia({ video: video, audio: false });
     } catch (err) {
       if (err && err.name === 'OverconstrainedError') {
-        const simple = deviceId ? { deviceId: { exact: deviceId } } : true;
+        const simple = deviceId ? { deviceId: { exact: deviceId } } : (facing || 'user');
         return await navigator.mediaDevices.getUserMedia({ video: simple, audio: false });
       }
       throw err;
@@ -513,20 +541,20 @@
       throw e;
     }
 
-    const pref = loadCamPref();
+    const pref = loadCamPref() || {};
     const devices = await videoInputs();
+
+    const facing = pref.facing || 'user';
 
     let targetId = '';
     let auto = false;
-    if (pref && pref.deviceId) {
-      // pakai pilihan tersimpan; kalau daftar belum terbaca, tetap dicoba
+    if (pref.deviceId) {
       if (!devices.length || devices.some(function (d) { return d.deviceId === pref.deviceId; })) {
         targetId = pref.deviceId;
         state.camLabel = pref.label || '';
       } else {
-        // kamera pilihan sudah tidak terpasang
-        saveCamPref('');
-        state.camLabel = '';
+        saveCamPref('', '', undefined);
+        state.camLabel = 'Kamera ' + (facing === 'environment' ? 'belakang' : 'depan');
         toast('Kamera pilihan tidak ditemukan. Memakai kamera lain.');
       }
     } else if (devices.some(function (d) { return d.label; })) {
@@ -535,41 +563,45 @@
         targetId = pick.deviceId;
         state.camLabel = pick.label;
         auto = true;
+      } else {
+        state.camLabel = 'Kamera ' + (facing === 'environment' ? 'belakang' : 'depan');
       }
+    } else {
+      state.camLabel = 'Kamera ' + (facing === 'environment' ? 'belakang' : 'depan');
     }
 
     let stream = null;
     if (targetId) {
       try {
-        stream = await getStream(targetId);
+        stream = await getStream(targetId, undefined);
         state.camDeviceId = targetId;
       } catch (err) {
         const gone = err && (err.name === 'NotFoundError' || err.name === 'OverconstrainedError');
         if (!gone) throw err;
-        saveCamPref('');
-        state.camLabel = '';
+        saveCamPref('', '', undefined);
+        state.camLabel = 'Kamera ' + (facing === 'environment' ? 'belakang' : 'depan');
         targetId = '';
         toast('Kamera pilihan tidak bisa dibuka. Memakai kamera lain.');
       }
     }
-    if (!stream) stream = await getStream('');
+    if (!stream) stream = await getStream('', facing);
     await attachStream(stream, targetId);
 
-    if (auto && state.camDeviceId) saveCamPref(state.camDeviceId, state.camLabel);
+    if (auto && state.camDeviceId) saveCamPref(state.camDeviceId, state.camLabel, undefined);
 
     // Izin baru diberikan pada pemakaian pertama: nama kamera baru terbaca
     // sekarang. Kalau ada kamera EOS/capture, pindah otomatis sekali.
-    if (!loadCamPref()) {
+    if (!(loadCamPref() && loadCamPref().deviceId)) {
       const fresh = await videoInputs();
       const pick = fresh.find(function (d) {
         return looksLikeEos(d.label) && d.deviceId !== state.camDeviceId;
       });
       if (pick) {
         try {
-          const next = await getStream(pick.deviceId);
+          const next = await getStream(pick.deviceId, undefined);
           stopCamera();
           await attachStream(next, pick.deviceId);
-          saveCamPref(state.camDeviceId, state.camLabel);
+          saveCamPref(state.camDeviceId, state.camLabel, undefined);
         } catch (e) { /* tetap di kamera sebelumnya */ }
       }
     }
@@ -658,6 +690,7 @@
     state.camDeviceId = d.deviceId;
     state.camLabel = d.label || '';
     updateCamName();
+    updateCamFacingUI();
 
     if (state.stream) stopCamera();
 
@@ -1300,6 +1333,12 @@
     });
 
     $('#btnPickCam').addEventListener('click', openCameraPicker);
+
+    $$('.cam-facing-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        switchFacing(btn.dataset.facing);
+      });
+    });
     $('#btnOpPickCam').addEventListener('click', openCameraPicker);
     $('#btnCamRefresh').addEventListener('click', renderCameraList);
     $('#btnCamClose').addEventListener('click', function () {
@@ -1363,10 +1402,13 @@
     applyLogo();
 
     const camPref = loadCamPref();
-    if (camPref && camPref.label) {
-      state.camLabel = camPref.label;
+    if (camPref) {
+      if (camPref.label) state.camLabel = camPref.label;
+      else state.camLabel = 'Kamera ' + (camPref.facing === 'environment' ? 'belakang' : 'depan');
+      state.camFacing = camPref.facing || 'user';
       updateCamName();
     }
+    updateCamFacingUI();
 
     wireEvents();
     spawnLights();

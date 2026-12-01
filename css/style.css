@@ -512,6 +512,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 10px;
+  flex-wrap: wrap;
   margin-top: 9px;
   font-size: 10.5px;
   letter-spacing: 0.14em;
@@ -528,6 +529,36 @@ body {
   letter-spacing: 0.04em;
   text-transform: none;
   color: var(--gold-soft);
+}
+
+.cam-facing {
+  display: none;
+  gap: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.cam-facing-btn {
+  padding: 6px 14px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: 0.18s;
+}
+
+.cam-facing-btn.active {
+  background: rgba(232, 205, 147, 0.18);
+  color: var(--gold-soft);
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  .cam-facing { display: inline-flex; }
 }
 
 .cam-list {

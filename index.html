@@ -47,6 +47,10 @@
     <div class="cam-bar" id="camBar">
       <span class="cam-label">Kamera</span>
       <span class="cam-name" id="camName">belum dipilih</span>
+      <div class="cam-facing" id="camFacing">
+        <button class="cam-facing-btn active" data-facing="user" type="button">Depan</button>
+        <button class="cam-facing-btn" data-facing="environment" type="button">Belakang</button>
+      </div>
       <button class="btn-ghost small" id="btnPickCam" type="button">Ganti</button>
     </div>
     <div class="template-grid-outer" id="templateGrid"></div>
@@ -70,6 +74,10 @@
       </div>
     </div>
     <p class="cam-note" id="camNote">Berdiri di tengah bingkai, lihat ke kamera.</p>
+    <div class="cam-facing cam-facing-capture" id="camFacingCapture">
+      <button class="cam-facing-btn" data-facing="user" type="button">Depan</button>
+      <button class="cam-facing-btn" data-facing="environment" type="button">Belakang</button>
+    </div>
     <button class="btn-ghost back" data-back="templates">Batal</button>
   </section>
 
