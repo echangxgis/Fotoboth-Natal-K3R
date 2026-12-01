@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1d0509">
+<title>Photobooth Natal K3R 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="lights" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-star">✦</span>
+    <span id="brandEvent">Natal K3R Raanan Baru 2026</span>
+  </div>
+  <button id="btnOperator" class="icon-btn" title="Panel operator" aria-label="Panel operator">⚙</button>
+</header>
+
+<main id="stage">
+
+  <!-- ============ START ============ -->
+  <section class="screen active" id="screen-start">
+    <div class="start-wrap">
+      <img id="startLogo" class="start-logo" src="img/logo.svg" alt="" hidden>
+      <p class="eyebrow">Photobooth · Natal <span id="startYear">2026</span></p>
+      <h1 class="title-xl" id="startTitle">Selamat<br>Natal</h1>
+      <p class="start-theme" id="startTheme">Terang Itu Bercahaya di Tengah Kegelapan</p>
+      <p class="start-verse" id="startVerse">Yohanes 1:5</p>
+      <button class="btn-primary btn-xl" id="btnStart">Ambil Foto</button>
+      <p class="hint">Sentuh layar untuk mulai · Gratis · Bisa diunduh</p>
+      <p class="start-event" id="startEvent"></p>
+    </div>
+  </section>
+
+  <!-- ============ TEMPLATES ============ -->
+  <section class="screen" id="screen-templates">
+    <div class="section-head">
+      <h2>Pilih Bingkai</h2>
+      <p>Sentuh bingkai favoritmu, lalu berpose.</p>
+    </div>
+    <div class="template-grid-outer" id="templateGrid"></div>
+    <button class="btn-ghost back" data-back="start">Kembali</button>
+  </section>
+
+  <!-- ============ CAPTURE ============ -->
+  <section class="screen" id="screen-capture">
+    <div class="cam-wrap" id="camWrap">
+      <video id="video" playsinline muted autoplay></video>
+      <div class="cam-guide" id="camGuide"></div>
+      <div class="countdown" id="countdown"></div>
+      <div class="flash" id="flash"></div>
+      <div class="shot-dots" id="shotDots"></div>
+      <div class="cam-hint" id="camHint">Bersiap...</div>
+      <div class="cam-error" id="camError" hidden>
+        <div class="cam-error-icon">◉</div>
+        <h3>Kamera tidak bisa dibuka</h3>
+        <p id="camErrorMsg"></p>
+        <button class="btn-primary" id="btnCamRetry">Coba Lagi</button>
+      </div>
+    </div>
+    <p class="cam-note" id="camNote">Berdiri di tengah bingkai, lihat ke kamera.</p>
+    <button class="btn-ghost back" data-back="templates">Batal</button>
+  </section>
+
+  <!-- ============ REVIEW ============ -->
+  <section class="screen" id="screen-review">
+    <div class="section-head">
+      <h2>Cek dulu fotonya</h2>
+      <p>Kalau kurang pas, ulangi. Kalau sudah bagus, simpan.</p>
+    </div>
+    <div class="review-wrap">
+      <canvas id="previewCanvas"></canvas>
+    </div>
+    <div class="actions">
+      <button class="btn-ghost" id="btnRetake">Ulangi Foto</button>
+      <button class="btn-primary" id="btnApprove">Pakai &amp; Simpan</button>
+    </div>
+  </section>
+
+  <!-- ============ DONE ============ -->
+  <section class="screen" id="screen-done">
+    <div class="done-wrap">
+      <div class="done-icon" id="doneIcon">✓</div>
+      <h2 id="doneTitle">Foto tersimpan!</h2>
+      <p id="doneMsg">Terima kasih sudah berfoto.</p>
+
+      <div class="result-card">
+        <canvas id="resultCanvas"></canvas>
+        <div class="result-meta">
+          <p class="code-label">Kode foto</p>
+          <p class="code" id="sessionCode">—</p>
+
+          <div class="result-actions">
+            <button class="btn-primary" id="btnDownload">Unduh Foto</button>
+            <button class="btn-ghost" id="btnShare" hidden>Bagikan</button>
+          </div>
+
+          <img id="qrImg" alt="QR menuju folder Drive" class="qr" hidden>
+          <a id="fileLink" class="link" href="#" target="_blank" rel="noopener" hidden>Lihat di Drive</a>
+          <a id="folderLink" class="link" href="#" target="_blank" rel="noopener" hidden>Buka folder Drive</a>
+          <p class="upload-note" id="uploadNote">Mengirim ke Drive...</p>
+        </div>
+      </div>
+
+      <button class="btn-primary btn-xl" id="btnDone">Selesai</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ SETUP MODAL ============ -->
+<div class="modal" id="setupModal">
+  <div class="modal-card">
+    <h2>Pengaturan Awal</h2>
+    <p class="muted">
+      Tempel URL Web App Google Apps Script dan token yang sama dengan
+      <code>apps-script/Code.gs</code>. Langkah lengkap ada di <code>PANDUAN.md</code>.
+    </p>
+
+    <label for="inpEndpoint">URL Web App (berakhiran <code>/exec</code>)</label>
+    <input id="inpEndpoint" type="url" placeholder="https://script.google.com/macros/s/AKfy.../exec" autocomplete="off">
+
+    <label for="inpToken">Token</label>
+    <input id="inpToken" type="text" placeholder="K3R-NATAL-2026" autocomplete="off">
+
+    <label for="inpFolder">ID folder Drive (opsional)</label>
+    <input id="inpFolder" type="text" placeholder="kosongkan = dibuat otomatis" autocomplete="off">
+
+    <div class="modal-actions">
+      <button class="btn-ghost" id="btnSkipSetup">Nanti saja</button>
+      <button class="btn-ghost" id="btnTestSetup">Tes Koneksi</button>
+      <button class="btn-primary" id="btnSaveSetup">Simpan</button>
+    </div>
+    <p class="status" id="setupStatus"></p>
+    <p class="modal-foot">
+      Dokumentasi acara: <a id="setupDocsLink" class="docs-link" href="#" target="_blank" rel="noopener">folder Drive panitia</a>
+    </p>
+  </div>
+</div>
+
+<!-- ============ OPERATOR MODAL ============ -->
+<div class="modal" id="operatorModal">
+  <div class="modal-card">
+    <h2>Panel Operator</h2>
+
+    <label for="opEvent">Nama acara</label>
+    <input id="opEvent" type="text">
+
+    <label for="opEndpoint">URL Web App Apps Script</label>
+    <input id="opEndpoint" type="url" autocomplete="off">
+
+    <label for="opToken">Token</label>
+    <input id="opToken" type="text" autocomplete="off">
+
+    <label for="opFolder">ID Folder Drive</label>
+    <input id="opFolder" type="text" autocomplete="off">
+
+    <div class="op-row">
+      <span>Antrean belum terkirim: <b id="opQueue">0</b></span>
+      <button class="btn-ghost small" id="btnRetryQueue">Kirim ulang</button>
+    </div>
+
+    <div class="op-row">
+      <span>Foto hari ini di perangkat ini: <b id="opSessions">0</b></span>
+      <button class="btn-ghost small" id="btnResetStats">Reset</button>
+    </div>
+
+    <div class="op-row">
+      <span>Logo di halaman depan</span>
+      <span class="op-row-actions">
+        <button class="btn-ghost small" id="btnPickLogo">Pilih gambar</button>
+        <button class="btn-ghost small" id="btnClearLogo">Hapus</button>
+      </span>
+    </div>
+    <input id="opLogo" type="file" accept="image/*" hidden>
+
+    <div class="op-row">
+      <span>Tes upload ke Drive</span>
+      <button class="btn-ghost small" id="btnTestUpload">Kirim foto uji</button>
+    </div>
+
+    <div class="op-row">
+      <span>Upload terakhir</span>
+      <span id="opLastUpload" class="op-note">belum ada</span>
+    </div>
+
+    <div class="op-row">
+      <span>Kamera</span>
+      <button class="btn-ghost small" id="btnTestCam">Tes kamera</button>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-ghost" id="btnOpClose">Tutup</button>
+      <button class="btn-primary" id="btnOpSave">Simpan</button>
+    </div>
+    <p class="status" id="opStatus"></p>
+    <p class="modal-foot">
+      <a id="opDocsLink" class="docs-link" href="#" target="_blank" rel="noopener">Buka dokumentasi di Drive</a>
+    </p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/config.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/drive.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
