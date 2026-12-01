@@ -15,7 +15,8 @@
   const GROUPS = [
     { id: 'story', label: 'Story 9:16', note: 'Paling pas untuk WhatsApp & Instagram' },
     { id: 'cetak', label: 'Cetak', note: 'Strip klasik & 4R untuk dicetak' },
-    { id: 'serbaguna', label: 'Serbaguna', note: 'Persegi untuk feed dan cetak kecil' }
+    { id: 'serbaguna', label: 'Serbaguna', note: 'Persegi untuk feed dan cetak kecil' },
+    { id: 'referensi', label: 'Referensi', note: 'Bingkai dari referensi desain' }
   ];
 
   const PALETTES = {
@@ -123,6 +124,38 @@
       slots: [slot(0, 0, 1080, 720, 0)],
       fade: { from: 330, to: 760, color: '3, 14, 10' },
       copy: { y: 790, w: 900, size: 40, centerY: false }
+    },
+
+    /* ---------------- Referensi (bingkai dari gambar) ---------------- */
+    {
+      id: 'ref1', group: 'referensi', name: 'Referensi 1', ratio: '9:16',
+      desc: '1 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
+      palette: 'wine', camAspect: 1.5, bgImage: 'img/ref/frame1.png',
+      slots: [slot(0, 1200, 1080, 720, 0)]
+    },
+    {
+      id: 'ref2', group: 'referensi', name: 'Referensi 2', ratio: '9:16',
+      desc: '2 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
+      palette: 'wine', camAspect: 1.2, bgImage: 'img/ref/frame2.png',
+      slots: [slot(40, 40, 1010, 850, 16), slot(10, 1000, 990, 870, 16)]
+    },
+    {
+      id: 'ref3', group: 'referensi', name: 'Referensi 3', ratio: '9:16',
+      desc: '2 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
+      palette: 'wine', camAspect: 1.0, bgImage: 'img/ref/frame3.png',
+      slots: [slot(30, 0, 1030, 500, 12), slot(20, 580, 1040, 1210, 12)]
+    },
+    {
+      id: 'ref4', group: 'referensi', name: 'Referensi 4', ratio: '9:16',
+      desc: 'Kolase · dari referensi', w: 1080, h: 1920, scale: 1.5,
+      palette: 'wine', camAspect: 1.2, bgImage: 'img/ref/frame4.png',
+      slots: [
+        slot(40, 0, 490, 290, 12), slot(550, 0, 460, 60, 8),
+        slot(70, 380, 460, 380, 12), slot(550, 130, 520, 400, 12),
+        slot(30, 850, 500, 390, 12), slot(550, 610, 460, 400, 12),
+        slot(10, 1330, 520, 390, 12), slot(550, 1060, 500, 420, 12),
+        slot(70, 1790, 460, 130, 12), slot(550, 1570, 470, 350, 12)
+      ]
     }
   ].map(tpl => Object.assign({}, tpl, { shots: tpl.slots.length }));
 
@@ -257,7 +290,7 @@
     ctx.restore();
   }
 
-  function drawPhoto(ctx, s, img, pal, index) {
+  function drawPhoto(ctx, s, img, pal, index, tpl, skipStroke) {
     ctx.save();
     rounded(ctx, s.x, s.y, s.w, s.h, s.r);
     ctx.clip();
@@ -302,10 +335,12 @@
     }
     ctx.restore();
 
-    ctx.strokeStyle = rgba(pal.glowRgb, s.r === 0 ? 0 : 0.55);
-    ctx.lineWidth = tplLine(s);
-    rounded(ctx, s.x, s.y, s.w, s.h, s.r);
-    ctx.stroke();
+    if (!skipStroke) {
+      ctx.strokeStyle = rgba(pal.glowRgb, s.r === 0 ? 0 : 0.55);
+      ctx.lineWidth = tplLine(s);
+      rounded(ctx, s.x, s.y, s.w, s.h, s.r);
+      ctx.stroke();
+    }
   }
 
   function tplLine(s) {
@@ -571,6 +606,54 @@
   }
 
   /* =========================================================
+     Gambar referensi (bingkai berbasis gambar)
+     ========================================================= */
+  const IMAGE_CACHE = {};
+
+  function processImage(tpl, img) {
+    const c = document.createElement('canvas');
+    c.width = tpl.w;
+    c.height = tpl.h;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, tpl.w, tpl.h);
+    // buat lubang transparan di area foto (dengan margin kecil
+    // supaya bingkai di sekitar slot tetap terlihat)
+    (tpl.slots || []).forEach(function (s) {
+      const m = 6;
+      ctx.clearRect(s.x + m, s.y + m, Math.max(1, s.w - m * 2), Math.max(1, s.h - m * 2));
+    });
+    return c;
+  }
+
+  function loadImage(tpl) {
+    if (!tpl.bgImage) return Promise.resolve(null);
+    if (IMAGE_CACHE[tpl.id]) return Promise.resolve(IMAGE_CACHE[tpl.id]);
+    return new Promise(function (resolve) {
+      const img = new Image();
+      img.onload = function () {
+        try {
+          const processed = processImage(tpl, img);
+          IMAGE_CACHE[tpl.id] = processed;
+          resolve(processed);
+        } catch (e) {
+          IMAGE_CACHE[tpl.id] = null;
+          resolve(null);
+        }
+      };
+      img.onerror = function () {
+        IMAGE_CACHE[tpl.id] = null;
+        resolve(null);
+      };
+      img.src = tpl.bgImage;
+    });
+  }
+
+  function loadAllImages() {
+    const imgTpls = TEMPLATES.filter(function (t) { return !!t.bgImage; });
+    return Promise.all(imgTpls.map(loadImage));
+  }
+
+  /* =========================================================
      Render
      ========================================================= */
 
@@ -587,8 +670,32 @@
 
     drawBackground(ctx, tpl, pal);
 
+    if (tpl.bgImage) {
+      // gambar referensi: foto pengguna dulu, lalu overlay gambar
+      // (dengan lubang transparan di area foto)
+      tpl.slots.forEach(function (s, i) {
+        drawPhoto(ctx, s, photos && photos[i], pal, i, tpl, true);
+      });
+      const processed = IMAGE_CACHE[tpl.id];
+      if (processed) {
+        ctx.drawImage(processed, 0, 0, tpl.w, tpl.h);
+      } else {
+        // placeholder saat gambar belum termuat
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.fillRect(tpl.w / 2 - 120, tpl.h / 2 - 20, 240, 40);
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        ctx.font = '500 16px ' + SANS;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Memuat bingkai...', tpl.w / 2, tpl.h / 2);
+        ctx.restore();
+      }
+      return canvas;
+    }
+
     tpl.slots.forEach(function (s, i) {
-      drawPhoto(ctx, s, photos && photos[i], pal, i);
+      drawPhoto(ctx, s, photos && photos[i], pal, i, tpl, false);
     });
 
     drawInnerFrame(ctx, tpl, pal);
@@ -610,6 +717,8 @@
     GROUPS: GROUPS,
     TEMPLATES: TEMPLATES,
     PALETTES: PALETTES,
-    renderTemplate: renderTemplate
+    renderTemplate: renderTemplate,
+    images: IMAGE_CACHE,
+    loadImages: loadAllImages
   });
 })();

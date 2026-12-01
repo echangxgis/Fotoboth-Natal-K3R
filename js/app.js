@@ -1132,14 +1132,18 @@
      Init
      ========================================================= */
 
-  function init() {
+  async function init() {
     applyCfgToUI();
     applyLogo();
-    buildTemplateGrid();
     wireEvents();
     spawnLights();
     setupShareButton();
     show('start');
+
+    // Pramuat gambar bingkai referensi sebelum membangun grid,
+    // supaya thumbnail dan hasil render langsung benar.
+    try { await window.PB.loadImages(); } catch (e) { console.warn('Gagal memuat gambar bingkai', e); }
+    buildTemplateGrid();
 
     // Render ulang bingkai setelah font selesai dimuat.
     if (document.fonts && document.fonts.ready) {
