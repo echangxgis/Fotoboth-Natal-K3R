@@ -619,8 +619,9 @@
     // buat lubang transparan di area foto (dengan margin kecil
     // supaya bingkai di sekitar slot tetap terlihat)
     (tpl.slots || []).forEach(function (s) {
-      const m = 6;
-      ctx.clearRect(s.x + m, s.y + m, Math.max(1, s.w - m * 2), Math.max(1, s.h - m * 2));
+      // lubang persis sama dengan slot, supaya foto menutupi area foto
+      // referensi tanpa menyisakan tepi foto contoh
+      ctx.clearRect(s.x, s.y, s.w, s.h);
     });
     return c;
   }
