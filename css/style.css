@@ -506,6 +506,86 @@ body {
   text-align: center;
 }
 
+/* ---------- pilihan kamera ---------- */
+.cam-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 9px;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(251, 244, 231, 0.4);
+}
+
+.cam-bar .cam-name {
+  max-width: 46vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--gold-soft);
+}
+
+.cam-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.cam-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.18s;
+}
+
+.cam-item:hover {
+  border-color: rgba(232, 205, 147, 0.5);
+  background: rgba(232, 205, 147, 0.06);
+}
+
+.cam-item.active {
+  border-color: var(--gold);
+  background: rgba(232, 205, 147, 0.1);
+}
+
+.cam-item-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cam-item-tag {
+  flex: none;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.cam-empty {
+  margin: 6px 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
 /* ---------- error kamera ---------- */
 .cam-error {
   position: absolute;

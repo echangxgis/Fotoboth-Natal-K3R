@@ -13,6 +13,7 @@
   const SKIP_KEY = 'pb_k3r_setup_skipped';
   const LOGO_KEY = 'pb_k3r_logo_v1';
   const LAST_KEY = 'pb_k3r_lastupload_v1';
+  const CAM_KEY = 'pb_k3r_cam_v1';
 
   const DEFAULT_CFG = Object.assign({
     eventName: 'Natal K3R Raanan Baru 2026',
@@ -41,6 +42,8 @@
     template: null,
     captures: [],
     stream: null,
+    camDeviceId: '',
+    camLabel: '',
     code: '',
     filename: '',
     dataUrl: '',
@@ -400,18 +403,18 @@
   const CAM_HINTS = {
     NotAllowedError: 'Izin kamera ditolak. Klik ikon kunci atau kamera di kiri alamat halaman, pilih Kamera → Izinkan, lalu klik Coba Lagi.',
     PermissionDeniedError: 'Izin kamera ditolak. Klik ikon kunci di kiri alamat halaman, pilih Kamera → Izinkan, lalu klik Coba Lagi.',
-    NotFoundError: 'Tidak ada kamera yang terdeteksi. Pastikan webcam terpasang dan tidak dinonaktifkan di Device Manager Windows.',
-    DevicesNotFoundError: 'Tidak ada kamera yang terdeteksi. Periksa sambungan webcam.',
-    NotReadableError: 'Kamera sedang dipakai aplikasi lain. Tutup Zoom, Teams, Kamera Windows, atau tab lain yang memakai kamera, lalu klik Coba Lagi.',
+    NotFoundError: 'Tidak ada kamera yang terdeteksi. Untuk kamera Canon EOS: pasang EOS Webcam Utility atau capture card HDMI, nyalakan kamera dalam mode Movie, lalu tekan Ganti dan pilih kameranya.',
+    DevicesNotFoundError: 'Tidak ada kamera yang terdeteksi. Periksa sambungan kamera dan pastikan sudah muncul di Device Manager Windows.',
+    NotReadableError: 'Kamera sedang dipakai aplikasi lain. Tutup EOS Utility, Zoom, Teams, Kamera Windows, atau tab lain yang memakai kamera, lalu klik Coba Lagi.',
     TrackStartError: 'Kamera sedang dipakai aplikasi lain. Tutup aplikasi tersebut lalu coba lagi.',
     OverconstrainedError: 'Kamera tidak mendukung resolusi yang diminta. Coba lagi, aplikasi akan memakai pengaturan standar.',
-    SecurityError: 'Akses kamera diblokir browser. Pastikan halaman dibuka lewat http://localhost:8080, bukan dengan klik dua kali file index.html.',
-    AbortError: 'Kamera gagal dimulai. Cabut dan pasang ulang webcam, lalu coba lagi.'
+    SecurityError: 'Akses kamera diblokir browser. Pastikan halaman dibuka lewat http://localhost:8080 atau https://, bukan dengan klik dua kali file index.html.',
+    AbortError: 'Kamera gagal dimulai. Cabut dan pasang ulang kabel kamera, lalu coba lagi.'
   };
 
   function cameraHint(err) {
     const name = (err && err.name) || '';
-    return CAM_HINTS[name] || 'Periksa izin kamera di browser dan pastikan webcam tidak dipakai aplikasi lain.';
+    return CAM_HINTS[name] || 'Periksa izin kamera di browser dan pastikan kamera tidak dipakai aplikasi lain.';
   }
 
   function showCameraError(err) {
@@ -423,6 +426,85 @@
     $('#camError').hidden = true;
   }
 
+  /* ---------- pemilihan kamera (termasuk DSLR Canon EOS) ---------- */
+
+  function loadCamPref() {
+    try {
+      const raw = localStorage.getItem(CAM_KEY);
+      const val = raw ? JSON.parse(raw) : null;
+      if (val && typeof val.deviceId === 'string' && val.deviceId) return val;
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  function saveCamPref(deviceId, label) {
+    try {
+      if (deviceId) {
+        localStorage.setItem(CAM_KEY, JSON.stringify({ deviceId: deviceId, label: label || '' }));
+      } else {
+        localStorage.removeItem(CAM_KEY);
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  async function videoInputs() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
+    try {
+      const all = await navigator.mediaDevices.enumerateDevices();
+      return all.filter(function (d) { return d.kind === 'videoinput'; });
+    } catch (e) {
+      return [];
+    }
+  }
+
+  // Kamera DSLR/capture card biasanya muncul dengan nama seperti ini.
+  function looksLikeEos(label) {
+    return /eos|canon|webcam utility|hdmi|capture|elgato|avermedia|cam ?link|digicam|dslr|mirrorless/i.test(label || '');
+  }
+
+  function updateCamName() {
+    const el = $('#camName');
+    if (!el) return;
+    el.textContent = state.camLabel || 'kamera terdeteksi';
+    el.title = state.camLabel || '';
+  }
+
+  async function attachStream(stream, deviceId) {
+    const video = $('#video');
+    state.stream = stream;
+    video.srcObject = stream;
+    await video.play().catch(function () {});
+    await sleep(350);
+
+    const track = stream.getVideoTracks()[0];
+    const settings = (track && track.getSettings) ? track.getSettings() : {};
+    const trackId = settings.deviceId || '';
+
+    const devices = await videoInputs();
+    // Prioritaskan device yang memang kita minta, supaya pilihan tersimpan
+    // tetap cocok dengan daftar kamera.
+    state.camDeviceId = deviceId || trackId || state.camDeviceId || '';
+    const match = devices.find(function (d) { return d.deviceId === state.camDeviceId; }) ||
+      devices.find(function (d) { return d.deviceId === trackId; });
+    state.camLabel = (match && match.label) || state.camLabel || '';
+    updateCamName();
+  }
+
+  async function getStream(deviceId) {
+    const video = deviceId
+      ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1440 } }
+      : { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1440 } };
+    try {
+      return await navigator.mediaDevices.getUserMedia({ video: video, audio: false });
+    } catch (err) {
+      if (err && err.name === 'OverconstrainedError') {
+        const simple = deviceId ? { deviceId: { exact: deviceId } } : true;
+        return await navigator.mediaDevices.getUserMedia({ video: simple, audio: false });
+      }
+      throw err;
+    }
+  }
+
   async function ensureCamera() {
     if (state.stream && state.stream.active) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -430,30 +512,67 @@
       e.name = 'SecurityError';
       throw e;
     }
-    const video = $('#video');
-    let stream = null;
 
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: 'user',
-          width: { ideal: 1920 },
-          height: { ideal: 1440 }
-        },
-        audio: false
-      });
-    } catch (err) {
-      if (err && err.name === 'OverconstrainedError') {
-        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    const pref = loadCamPref();
+    const devices = await videoInputs();
+
+    let targetId = '';
+    let auto = false;
+    if (pref && pref.deviceId) {
+      // pakai pilihan tersimpan; kalau daftar belum terbaca, tetap dicoba
+      if (!devices.length || devices.some(function (d) { return d.deviceId === pref.deviceId; })) {
+        targetId = pref.deviceId;
+        state.camLabel = pref.label || '';
       } else {
-        throw err;
+        // kamera pilihan sudah tidak terpasang
+        saveCamPref('');
+        state.camLabel = '';
+        toast('Kamera pilihan tidak ditemukan. Memakai kamera lain.');
+      }
+    } else if (devices.some(function (d) { return d.label; })) {
+      const pick = devices.find(function (d) { return looksLikeEos(d.label); });
+      if (pick) {
+        targetId = pick.deviceId;
+        state.camLabel = pick.label;
+        auto = true;
       }
     }
 
-    state.stream = stream;
-    video.srcObject = stream;
-    await video.play().catch(function () {});
-    await sleep(500);
+    let stream = null;
+    if (targetId) {
+      try {
+        stream = await getStream(targetId);
+        state.camDeviceId = targetId;
+      } catch (err) {
+        const gone = err && (err.name === 'NotFoundError' || err.name === 'OverconstrainedError');
+        if (!gone) throw err;
+        saveCamPref('');
+        state.camLabel = '';
+        targetId = '';
+        toast('Kamera pilihan tidak bisa dibuka. Memakai kamera lain.');
+      }
+    }
+    if (!stream) stream = await getStream('');
+    await attachStream(stream, targetId);
+
+    if (auto && state.camDeviceId) saveCamPref(state.camDeviceId, state.camLabel);
+
+    // Izin baru diberikan pada pemakaian pertama: nama kamera baru terbaca
+    // sekarang. Kalau ada kamera EOS/capture, pindah otomatis sekali.
+    if (!loadCamPref()) {
+      const fresh = await videoInputs();
+      const pick = fresh.find(function (d) {
+        return looksLikeEos(d.label) && d.deviceId !== state.camDeviceId;
+      });
+      if (pick) {
+        try {
+          const next = await getStream(pick.deviceId);
+          stopCamera();
+          await attachStream(next, pick.deviceId);
+          saveCamPref(state.camDeviceId, state.camLabel);
+        } catch (e) { /* tetap di kamera sebelumnya */ }
+      }
+    }
   }
 
   function stopCamera() {
@@ -462,6 +581,97 @@
     state.stream = null;
     const video = $('#video');
     if (video) video.srcObject = null;
+  }
+
+  async function ensureCameraLabels() {
+    let devices = await videoInputs();
+    if (devices.some(function (d) { return d.label; })) return devices;
+    // Nama kamera baru muncul setelah izin diberikan sekali.
+    const tmp = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    tmp.getTracks().forEach(function (t) { t.stop(); });
+    return await videoInputs();
+  }
+
+  async function renderCameraList() {
+    const list = $('#camList');
+    const status = $('#camStatus');
+    list.innerHTML = '';
+    status.className = 'status';
+    status.textContent = 'Membaca daftar kamera...';
+
+    let devices = [];
+    try {
+      devices = await ensureCameraLabels();
+    } catch (err) {
+      status.className = 'status err';
+      status.textContent = cameraHint(err);
+      return;
+    }
+
+    status.textContent = '';
+    if (!devices.length) {
+      list.innerHTML = '<p class="cam-empty">Tidak ada kamera terdeteksi. Colok kamera, lalu tekan Muat ulang.</p>';
+      return;
+    }
+
+    if (!state.camDeviceId && state.stream) {
+      const track = state.stream.getVideoTracks()[0];
+      const settings = (track && track.getSettings) ? track.getSettings() : {};
+      state.camDeviceId = settings.deviceId || '';
+    }
+
+    devices.forEach(function (d, i) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cam-item' + (d.deviceId === state.camDeviceId ? ' active' : '');
+
+      const name = document.createElement('span');
+      name.className = 'cam-item-name';
+      name.textContent = d.label || ('Kamera ' + (i + 1));
+
+      const tag = document.createElement('span');
+      tag.className = 'cam-item-tag';
+      tag.textContent = d.deviceId === state.camDeviceId
+        ? 'Dipakai'
+        : (looksLikeEos(d.label) ? 'Disarankan' : '');
+
+      btn.appendChild(name);
+      btn.appendChild(tag);
+      btn.addEventListener('click', function () { chooseCamera(d); });
+      list.appendChild(btn);
+    });
+  }
+
+  async function openCameraPicker() {
+    $('#cameraModal').classList.add('open');
+    await renderCameraList();
+  }
+
+  async function chooseCamera(d) {
+    if (state.busy) {
+      toast('Tunggu sampai jepretan selesai.');
+      return;
+    }
+    saveCamPref(d.deviceId, d.label);
+    $('#cameraModal').classList.remove('open');
+
+    state.camDeviceId = d.deviceId;
+    state.camLabel = d.label || '';
+    updateCamName();
+
+    if (state.stream) stopCamera();
+
+    if (state.current === 'capture') {
+      hideCameraError();
+      try {
+        await ensureCamera();
+        if (!state.busy) startSequence();
+      } catch (err) {
+        showCameraError(err);
+      }
+    } else {
+      toast('Kamera disimpan: ' + (d.label || 'kamera'));
+    }
   }
 
   function grabFrame() {
@@ -1079,12 +1289,28 @@
       try {
         await ensureCamera();
         const v = $('#video');
-        status.textContent = 'Kamera aktif: ' + v.videoWidth + '×' + v.videoHeight + ' px';
+        const track = state.stream && state.stream.getVideoTracks()[0];
+        const settings = (track && track.getSettings) ? track.getSettings() : {};
+        status.textContent = 'Kamera aktif: ' + (state.camLabel || settings.deviceId || 'tanpa nama') +
+          ' · ' + v.videoWidth + '×' + v.videoHeight + ' px';
       } catch (err) {
         status.className = 'status err';
         status.textContent = 'Kamera gagal: ' + cameraHint(err);
       }
     });
+
+    $('#btnPickCam').addEventListener('click', openCameraPicker);
+    $('#btnOpPickCam').addEventListener('click', openCameraPicker);
+    $('#btnCamRefresh').addEventListener('click', renderCameraList);
+    $('#btnCamClose').addEventListener('click', function () {
+      $('#cameraModal').classList.remove('open');
+    });
+
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+      navigator.mediaDevices.addEventListener('devicechange', function () {
+        if ($('#cameraModal').classList.contains('open')) renderCameraList();
+      });
+    }
 
     $$('.modal').forEach(function (modal) {
       modal.addEventListener('click', function (e) {
@@ -1135,6 +1361,13 @@
   async function init() {
     applyCfgToUI();
     applyLogo();
+
+    const camPref = loadCamPref();
+    if (camPref && camPref.label) {
+      state.camLabel = camPref.label;
+      updateCamName();
+    }
+
     wireEvents();
     spawnLights();
     setupShareButton();

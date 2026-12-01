@@ -16,8 +16,9 @@ Panduan lengkap: **[PANDUAN.md](PANDUAN.md)**
 
 ## Isi
 
-- Enam bingkai: 3 story 9:16, strip 4 foto, cetak 4R, dan persegi.
+- Tiga belas bingkai: 3 story 9:16, strip 4 foto, cetak 4R, persegi, dan 7 bingkai referensi (1, 2, 4, 8, 4, 6, 1 foto).
 - Kamera dengan hitung mundur, pratinjau, unduh, dan bagikan.
+- Pilihan kamera: webcam bawaan, kamera DSLR Canon EOS (lewat EOS Webcam Utility atau capture card HDMI), atau OBS Virtual Camera.
 - Upload otomatis ke Google Drive lewat Apps Script, dengan antrean offline.
 - Panel operator: tes kamera, tes upload, antrean, statistik, ganti logo.
 

@@ -15,7 +15,7 @@ Panduan ini untuk panitia yang akan menjalankan photobooth di hari acara. Ikuti 
 | `index.html` | Aplikasi photobooth (halaman utama) |
 | `css/style.css` | Tampilan wine, emas, krem |
 | `js/config.js` | Teks acara, tema, tanggal, token, URL Web App |
-| `js/templates.js` | Enam bingkai foto yang digambar di canvas |
+| `js/templates.js` | Tiga belas bingkai foto (6 digambar di canvas + 7 dari gambar referensi) |
 | `js/drive.js` | Pengiriman ke Google Drive dan antrean offline |
 | `js/app.js` | Alur layar, kamera, hitung mundur, unduh, bagikan |
 | `apps-script/Code.gs` | Server upload Google Apps Script |
@@ -140,6 +140,55 @@ npx serve .
 
 lalu buka alamat yang muncul. Syaratnya tetap `localhost` atau `https`.
 
+### 2.3 Memakai kamera DSLR Canon EOS
+
+Browser tidak bisa memakai kamera EOS langsung dari port USB. Windows melihat
+EOS sebagai kamera foto (PTP), bukan webcam, sehingga kamera harus diubah dulu
+menjadi sumber video lewat salah satu cara berikut.
+
+**Cara A — EOS Webcam Utility (paling mudah)**
+
+1. Cek model Rebel di daftar kamera yang didukung **EOS Webcam Utility** di
+   situs Canon, lalu unduh versi Windows-nya.
+2. Pasang aplikasinya dan restart laptop.
+3. Sambungkan kamera ke laptop dengan **kabel USB data** (bukan kabel
+   charge-only).
+4. Nyalakan kamera dan putar dial ke mode **Movie** (ikon film), bukan M/Av/Tv/P.
+5. Jalankan **EOS Webcam Utility** di Windows dan biarkan tetap terbuka.
+6. Buka photobooth, tekan **Ambil Foto**, lalu pilih bingkai. Di bawah pratinjau
+   tekan **Ganti** dan pilih **EOS Webcam Utility**.
+7. Pilihan tersimpan otomatis, jadi pemakaian berikutnya langsung memakai
+   kamera itu.
+
+**Cara B — capture card HDMI (paling stabil untuk acara)**
+
+1. Sambungkan **HDMI out** kamera ke **capture card HDMI** (Cam Link,
+   AVerMedia, atau capture card USB).
+2. Colok capture card ke port **USB 3.0** laptop.
+3. Di kamera, atur output HDMI ke 1080p dan matikan overlay informasi dengan
+   tombol **DISP** sampai layar bersih.
+4. Di photobooth tekan **Ganti**, lalu pilih perangkat capture. Namanya bisa
+   muncul sebagai **USB Video**, **Cam Link**, atau **Capture**.
+5. Capture card tidak butuh driver khusus karena muncul sebagai webcam biasa.
+
+**Cara C — tethering USB + OBS (kalau model tidak didukung EOS Webcam Utility)**
+
+1. Pasang **digiCamControl** (gratis) untuk menampilkan live view EOS lewat USB.
+2. Pasang **OBS Studio**, tambahkan **Window Capture** ke jendela live view
+   digiCamControl, lalu klik **Start Virtual Camera**.
+3. Di photobooth tekan **Ganti** dan pilih **OBS Virtual Camera**.
+
+Catatan saat acara:
+
+- Pakai adaptor AC (battery coupler) atau baterai penuh. Mode Movie cepat
+  menghabiskan baterai.
+- Matikan **Auto Power Off** di menu kamera.
+- Tutup **EOS Utility** saat memakai EOS Webcam Utility atau capture card,
+  karena EOS Utility bisa mengunci koneksi USB.
+- Auto fokus dan pencahayaan tetap diatur dari kamera. Setelah terpasang, buka
+  **Panel Operator** (Ctrl+Shift+O) → **Tes kamera** untuk memastikan gambar
+  masuk dan resolusinya terbaca.
+
 ---
 
 ## 3. Pengaturan di aplikasi
@@ -180,7 +229,7 @@ Pengaturan disimpan di `localStorage` browser. Kalau memakai laptop lain atau me
 ## 4. Alur tamu
 
 1. **Halaman depan**: tamu menekan **Ambil Foto**.
-2. **Pilih bingkai**: enam pilihan, tinggal sentuh.
+2. **Pilih bingkai**: tiga belas pilihan, tinggal sentuh.
 3. **Kamera**: hitung mundur 3 detik per jepretan, sesuai jumlah foto bingkai.
 4. **Cek hasil**: tamu bisa **Ulangi Foto** atau **Pakai & Simpan**.
 5. **Selesai**: foto tampil, kode sesi muncul, lalu tamu menekan **Unduh Foto** atau **Bagikan**.
@@ -191,7 +240,7 @@ Kode sesi berurutan per hari di perangkat itu, misalnya `K3R-001`, `K3R-002`, da
 
 ---
 
-## 5. Enam bingkai
+## 5. Tiga belas bingkai
 
 | Bingkai | Rasio | Foto | Ukuran desain | Ukuran file | Kegunaan |
 |---|---|---|---|---|---|
@@ -201,8 +250,15 @@ Kode sesi berurutan per hari di perangkat itu, misalnya `K3R-001`, `K3R-002`, da
 | Strip Empat | 1:3 | 4 | 600 × 1800 | 1080 × 3240 | Strip klasik untuk dicetak |
 | Cetak 4R | 3:2 | 1 | 1800 × 1200 | 1800 × 1200 | Cetak 10 × 15 cm |
 | Persegi | 1:1 | 1 | 1080 × 1080 | 1512 × 1512 | Feed Instagram dan cetak kecil |
+| Referensi 1 | 9:16 | 1 | 1080 × 1920 | 1620 × 2880 | Foto penuh satu bingkai |
+| Referensi 2 | 9:16 | 2 | 1080 × 1920 | 1620 × 2880 | Dua foto atas–bawah |
+| Referensi 3 | 9:16 | 4 | 1080 × 1920 | 1620 × 2880 | Satu besar, dua sedang, satu besar |
+| Referensi 4 | 9:16 | 8 | 1080 × 1920 | 1620 × 2880 | Kolase 2 × 4 |
+| Referensi 5 | 9:16 | 4 | 1080 × 1920 | 1620 × 2880 | Satu kolom besar + dua kecil |
+| Referensi 6 | 9:16 | 6 | 1080 × 1920 | 1620 × 2880 | Kolase 2 × 3 |
+| Referensi 7 | 16:9 | 1 | 1920 × 1080 | 1920 × 1080 | Foto penuh alas lebar |
 
-Semua bingkai memuat tema, ayat, nama organisasi, tanggal, dan tagar. Warna diambil dari identitas undangan Natal K3R: wine, emas, dan krem.
+Bingkai canvas (enam pertama) memuat tema, ayat, nama organisasi, tanggal, dan tagar. Bingkai Referensi 1–7 memakai gambar desain asli: hanya area hitam pada gambar yang dipakai sebagai lubang foto, seluruh teks dan dekorasi tetap seperti desain semula.
 
 Pratinjau ada di `dokumentasi/img/`.
 
@@ -244,9 +300,10 @@ Kalau internet sama sekali tidak ada selama acara, siapkan satu laptop khusus un
 
 - [ ] Deploy Apps Script, tempel URL dan token di aplikasi.
 - [ ] Klik **Tes Koneksi**, lalu **Kirim foto uji**. Cek file uji muncul di folder Drive.
-- [ ] Coba keenam bingkai, unduh hasilnya, buka di laptop dan ponsel.
+- [ ] Coba semua bingkai, unduh hasilnya, buka di laptop dan ponsel.
 - [ ] Cetak satu uji 4R dan satu uji strip. Periksa tepi tidak terpotong.
-- [ ] Siapkan laptop acara, webcam USB, tripod atau dudukan, lampu, kabel ekstensi, dan stopkontak.
+- [ ] Siapkan laptop acara, kamera (webcam USB atau DSLR EOS), tripod atau dudukan, lampu, kabel ekstensi, dan stopkontak.
+- [ ] Kalau memakai DSLR: pasang EOS Webcam Utility atau capture card HDMI, lalu pilih kameranya di tombol **Ganti** pada layar ambil foto.
 - [ ] Siapkan backdrop dan properti bernuansa Natal.
 - [ ] Pasang `serve.ps1` dan `jalankan-kiosk.bat`, uji mode layar penuh.
 - [ ] Matikan sleep, notifikasi Windows, dan tunda update otomatis.
@@ -255,9 +312,10 @@ Kalau internet sama sekali tidak ada selama acara, siapkan satu laptop khusus un
 
 ### Hari H, 60 sampai 90 menit sebelum ibadah
 
-- [ ] Nyalakan laptop, sambungkan webcam dan lampu.
+- [ ] Nyalakan laptop, sambungkan kamera dan lampu.
 - [ ] Jalankan `serve.ps1`, buka aplikasi, izinkan kamera.
 - [ ] Buka **Panel Operator → Tes kamera**, pastikan gambar tajam dan terang.
+  Kalau memakai DSLR, pastikan nama kamera EOS/capture yang muncul, bukan webcam laptop.
 - [ ] **Kirim foto uji** lagi, pastikan folder Drive hari itu muncul.
 - [ ] Atur tinggi kamera sejajar mata, kira-kira 140 sampai 155 cm.
 - [ ] Uji satu sesi penuh dari awal sampai unduh.
@@ -281,8 +339,9 @@ Kalau internet sama sekali tidak ada selama acara, siapkan satu laptop khusus un
 |---|---|
 | Kamera tidak bisa dibuka | Halaman dibuka lewat file `index.html`. Jalankan `serve.ps1` dan buka `http://localhost:8080/`. |
 | Izin kamera ditolak | Klik ikon kunci atau kamera di kiri alamat, pilih **Kamera → Izinkan**, lalu **Coba Lagi**. |
-| Kamera dipakai aplikasi lain | Tutup Zoom, Teams, Kamera Windows, atau tab lain yang memakai webcam. |
-| Tidak ada kamera terdeteksi | Cabut dan pasang ulang webcam, coba port USB lain, cek Device Manager. |
+| Kamera dipakai aplikasi lain | Tutup Zoom, Teams, Kamera Windows, atau tab lain yang memakai webcam. Untuk DSLR, tutup juga **EOS Utility**. |
+| Tidak ada kamera terdeteksi | Cabut dan pasang ulang kamera, coba port USB lain, cek Device Manager. Untuk EOS, pasang **EOS Webcam Utility** atau capture card HDMI. |
+| Kamera EOS tidak muncul di daftar | Kamera belum dalam mode **Movie**, kabel USB bukan kabel data, atau EOS Webcam Utility belum berjalan. Tekan **Ganti** → **Muat ulang** setelah kamera siap. |
 | "URL Web App belum diatur" | Isi URL `/exec` dan token di Panel Operator, lalu simpan. |
 | "URL harus berakhiran /exec" | Jangan pakai URL `/dev`. Ambil dari **Deploy → Manage deployments**. |
 | "Token tidak cocok" | Token di aplikasi berbeda dengan `TOKEN` di `Code.gs`. Samakan, lalu deploy versi baru. |

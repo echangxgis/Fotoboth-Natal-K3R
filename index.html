@@ -44,6 +44,11 @@
       <h2>Pilih Bingkai</h2>
       <p>Sentuh bingkai favoritmu, lalu berpose.</p>
     </div>
+    <div class="cam-bar" id="camBar">
+      <span class="cam-label">Kamera</span>
+      <span class="cam-name" id="camName">belum dipilih</span>
+      <button class="btn-ghost small" id="btnPickCam" type="button">Ganti</button>
+    </div>
     <div class="template-grid-outer" id="templateGrid"></div>
     <button class="btn-ghost back" data-back="start">Kembali</button>
   </section>
@@ -192,7 +197,10 @@
 
     <div class="op-row">
       <span>Kamera</span>
-      <button class="btn-ghost small" id="btnTestCam">Tes kamera</button>
+      <span class="op-row-actions">
+        <button class="btn-ghost small" id="btnOpPickCam">Pilih kamera</button>
+        <button class="btn-ghost small" id="btnTestCam">Tes kamera</button>
+      </span>
     </div>
 
     <div class="modal-actions">
@@ -202,6 +210,29 @@
     <p class="status" id="opStatus"></p>
     <p class="modal-foot">
       <a id="opDocsLink" class="docs-link" href="#" target="_blank" rel="noopener">Buka dokumentasi di Drive</a>
+    </p>
+  </div>
+</div>
+
+<!-- ============ CAMERA MODAL ============ -->
+<div class="modal" id="cameraModal">
+  <div class="modal-card">
+    <h2>Pilih Kamera</h2>
+    <p class="muted">
+      Pilih kamera yang dipakai photobooth. Kamera Canon EOS muncul sebagai
+      <b>EOS Webcam Utility</b> (aplikasi Canon) atau sebagai perangkat
+      <b>USB Video</b> dari capture card HDMI.
+    </p>
+
+    <div class="cam-list" id="camList"></div>
+
+    <div class="modal-actions">
+      <button class="btn-ghost" id="btnCamRefresh">Muat ulang</button>
+      <button class="btn-ghost" id="btnCamClose">Tutup</button>
+    </div>
+    <p class="status" id="camStatus"></p>
+    <p class="modal-foot">
+      Kamera EOS harus dalam mode <b>Movie</b> dan memakai kabel USB data, bukan kabel charge-only.
     </p>
   </div>
 </div>
