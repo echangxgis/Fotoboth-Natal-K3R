@@ -126,48 +126,74 @@
       copy: { y: 790, w: 900, size: 40, centerY: false }
     },
 
-    /* ---------------- Referensi (bingkai dari gambar) ---------------- */
+    /* ---------------- Referensi (bingkai dari gambar) ----------------
+       Area hitam pada gambar bingkai dibuat transparan (alpha), jadi
+       foto pengguna tampil persis di lubang foto. Slot di bawah ini
+       hanya dipakai untuk menaruh fotonya, bukan untuk melubangi
+       bingkai, sehingga desain bingkai tidak berubah sedikit pun. */
     {
       id: 'ref1', group: 'referensi', name: 'Referensi 1', ratio: '9:16',
-      desc: '2 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
-      palette: 'wine', camAspect: 4/3, bgImage: 'img/ref/ref1.png',
-      slots: [slot(0, 488, 1080, 259, 0), slot(0, 766, 1080, 447, 0)]
+      desc: '1 foto penuh · seluruh area hitam', w: 1080, h: 1920, scale: 1.5,
+      palette: 'wine', camAspect: 9 / 16, bgImage: 'img/ref/ref1.png',
+      slots: [slot(0, 0, 1080, 1920, 0)]
     },
     {
       id: 'ref2', group: 'referensi', name: 'Referensi 2', ratio: '9:16',
-      desc: '3 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
-      palette: 'wine', camAspect: 4/3, bgImage: 'img/ref/ref2.png',
-      slots: [slot(125, 476, 818, 126, 12), slot(125, 759, 672, 70, 12), slot(137, 1444, 818, 143, 12)]
+      desc: '2 foto · atas dan bawah', w: 1080, h: 1920, scale: 1.5,
+      palette: 'wine', camAspect: 1.15, bgImage: 'img/ref/ref2.png',
+      slots: [
+        slot(125, 125, 818, 704, 0),
+        slot(137, 1092, 818, 703, 0)
+      ]
     },
     {
       id: 'ref3', group: 'referensi', name: 'Referensi 3', ratio: '9:16',
-      desc: '3 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
-      palette: 'wine', camAspect: 4/3, bgImage: 'img/ref/ref3.png',
-      slots: [slot(27, 30, 1027, 549, 12), slot(27, 615, 513, 415, 12), slot(27, 1353, 1027, 543, 12)]
+      desc: '4 foto · 1 besar + 2 sedang + 1 besar', w: 1080, h: 1920, scale: 1.5,
+      palette: 'wine', camAspect: 1.3, bgImage: 'img/ref/ref3.png',
+      slots: [
+        slot(26, 30, 1028, 549, 0),
+        slot(26, 614, 514, 549, 0),
+        slot(566, 614, 488, 549, 0),
+        slot(26, 1191, 1028, 706, 0)
+      ]
     },
     {
       id: 'ref4', group: 'referensi', name: 'Referensi 4', ratio: '9:16',
-      desc: '5 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
-      palette: 'wine', camAspect: 4/3, bgImage: 'img/ref/ref4.png',
-      slots: [slot(73, 32, 459, 429, 12), slot(73, 508, 459, 429, 12), slot(74, 980, 457, 434, 12), slot(75, 1454, 455, 126, 8), slot(73, 1584, 459, 304, 12)]
+      desc: '8 foto · kolom 2 × 4', w: 1080, h: 1920, scale: 1.5,
+      palette: 'wine', camAspect: 1.0, bgImage: 'img/ref/ref4.png',
+      slots: [
+        slot(73, 14, 460, 460, 0), slot(548, 14, 460, 460, 0),
+        slot(73, 490, 460, 460, 0), slot(548, 490, 460, 460, 0),
+        slot(73, 965, 460, 460, 0), slot(548, 965, 460, 460, 0),
+        slot(73, 1440, 460, 460, 0), slot(548, 1440, 460, 460, 0)
+      ]
     },
     {
       id: 'ref5', group: 'referensi', name: 'Referensi 5', ratio: '9:16',
-      desc: '2 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
-      palette: 'wine', camAspect: 4/3, bgImage: 'img/ref/ref5.png',
-      slots: [slot(74, 653, 443, 534, 12), slot(563, 225, 443, 428, 12)]
+      desc: '4 foto · 1 kolom besar + 2 kecil', w: 1080, h: 1920, scale: 1.5,
+      palette: 'wine', camAspect: 0.9, bgImage: 'img/ref/ref5.png',
+      slots: [
+        slot(74, 177, 443, 505, 0),
+        slot(74, 682, 443, 505, 0),
+        slot(563, 177, 444, 476, 0),
+        slot(563, 710, 444, 477, 0)
+      ]
     },
     {
       id: 'ref6', group: 'referensi', name: 'Referensi 6', ratio: '9:16',
-      desc: '4 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
-      palette: 'wine', camAspect: 4/3, bgImage: 'img/ref/ref6.png',
-      slots: [slot(203, 113, 303, 312, 12), slot(709, 664, 304, 242, 12), slot(201, 1209, 306, 356, 12), slot(201, 906, 460, 130, 8)]
+      desc: '6 foto · kolom 2 × 3', w: 1080, h: 1920, scale: 1.5,
+      palette: 'wine', camAspect: 0.85, bgImage: 'img/ref/ref6.png',
+      slots: [
+        slot(201, 99, 306, 460, 0), slot(554, 99, 460, 460, 0),
+        slot(201, 644, 459, 461, 0), slot(708, 644, 306, 461, 0),
+        slot(201, 1190, 306, 461, 0), slot(554, 1190, 460, 461, 0)
+      ]
     },
     {
       id: 'ref7', group: 'referensi', name: 'Referensi 7', ratio: '16:9',
-      desc: '3 foto · dari referensi', w: 1920, h: 1080, scale: 1.0,
-      palette: 'wine', camAspect: 16/9, bgImage: 'img/ref/ref7.png',
-      slots: [slot(0, 211, 1920, 146, 0), slot(0, 388, 1920, 216, 0), slot(0, 665, 1920, 92, 0)]
+      desc: '1 foto penuh · seluruh area hitam', w: 1920, h: 1080, scale: 1.0,
+      palette: 'wine', camAspect: 16 / 9, bgImage: 'img/ref/ref7.png',
+      slots: [slot(0, 0, 1920, 1080, 0)]
     }
   ].map(tpl => Object.assign({}, tpl, { shots: tpl.slots.length }));
 
@@ -628,13 +654,9 @@
     c.height = tpl.h;
     const ctx = c.getContext('2d');
     ctx.drawImage(img, 0, 0, tpl.w, tpl.h);
-    // buat lubang transparan di area foto (dengan margin kecil
-    // supaya bingkai di sekitar slot tetap terlihat)
-    (tpl.slots || []).forEach(function (s) {
-      // lubang persis sama dengan slot, supaya foto menutupi area foto
-      // referensi tanpa menyisakan tepi foto contoh
-      ctx.clearRect(s.x, s.y, s.w, s.h);
-    });
+    // PNG bingkai referensi sudah punya area foto transparan (lubang
+    // alpha), jadi tidak ada yang perlu dilubangi di sini dan desain
+    // bingkai tetap utuh.
     return c;
   }
 
@@ -685,9 +707,10 @@
 
     if (tpl.bgImage) {
       // gambar referensi: foto pengguna dulu, lalu overlay gambar
-      // (dengan lubang transparan di area foto)
+      // (area foto di gambar sudah transparan)
       tpl.slots.forEach(function (s, i) {
-        drawPhoto(ctx, s, photos && photos[i], pal, i, tpl, true);
+        const photo = photos && photos[i];
+        if (photo) drawPhoto(ctx, s, photo, pal, i, tpl, true);
       });
       const processed = IMAGE_CACHE[tpl.id];
       if (processed) {
