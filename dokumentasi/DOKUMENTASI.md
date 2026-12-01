@@ -56,7 +56,7 @@ Semua bingkai digambar dengan canvas. Tidak ada file PNG bingkai, jadi tidak ada
 
 ## 3. Bingkai
 
-Sepuluh bingkai tersedia: enam bingkai gambar canvas (story, cetak, persegi) dan empat bingkai referensi berbasis gambar. Tiga bingkai story menjadi prioritas karena paling sering dipakai untuk WhatsApp dan Instagram.
+Tiga belas bingkai tersedia: enam bingkai gambar canvas (story, cetak, persegi) dan tujuh bingkai referensi berbasis gambar. Tiga bingkai story menjadi prioritas karena paling sering dipakai untuk WhatsApp dan Instagram.
 
 ### 3.1 Story Utama
 
@@ -156,18 +156,21 @@ Format serbaguna. Foto memenuhi bagian atas, teks di bawah, cocok untuk feed mau
 
 ### 3.7 Bingkai referensi (berbasis gambar)
 
-Empat bingkai tambahan yang diambil dari referensi desain. Bingkai ini memakai gambar latar dari referensi dan lubang foto otomatis, sehingga desain asli tetap terjaga. Teks dan dekorasi sudah tertanam di gambar.
+Tujuh bingkai tambahan yang diambil dari referensi desain. Bingkai ini memakai gambar desain asli; area hitam pada gambar dijadikan lubang foto, sehingga foto tamu tampil persis di area foto tanpa mengubah teks, dekorasi, atau warna bingkai.
 
 ![Referensi 1](img/bingkai-ref1.jpg) ![Referensi 2](img/bingkai-ref2.jpg)
 
 ![Referensi 3](img/bingkai-ref3.jpg) ![Referensi 4](img/bingkai-ref4.jpg)
 
-| ID | Jumlah foto | Ukuran desain | Ukuran ekspor |
-|---|---|---|---|
-| `ref1` | 1 | 1080 × 1920 | 1620 × 2880 |
-| `ref2` | 2 | 1080 × 1920 | 1620 × 2880 |
-| `ref3` | 2 | 1080 × 1920 | 1620 × 2880 |
-| `ref4` | 10 | 1080 × 1920 | 1620 × 2880 |
+| ID | Jumlah foto | Ukuran desain | Ukuran ekspor | Susunan |
+|---|---|---|---|---|
+| `ref1` | 1 | 1080 × 1920 | 1620 × 2880 | Foto penuh satu bingkai |
+| `ref2` | 2 | 1080 × 1920 | 1620 × 2880 | Atas dan bawah |
+| `ref3` | 4 | 1080 × 1920 | 1620 × 2880 | Besar, dua sedang, besar |
+| `ref4` | 8 | 1080 × 1920 | 1620 × 2880 | Kolase 2 × 4 |
+| `ref5` | 4 | 1080 × 1920 | 1620 × 2880 | Satu kolom besar + dua kecil |
+| `ref6` | 6 | 1080 × 1920 | 1620 × 2880 | Kolase 2 × 3 |
+| `ref7` | 1 | 1920 × 1080 | 1920 × 1080 | Foto penuh alas lebar |
 
 ---
 
@@ -176,7 +179,7 @@ Empat bingkai tambahan yang diambil dari referensi desain. Bingkai ini memakai g
 ```
 Halaman depan
    ↓ Ambil Foto
-Pilih bingkai (6 pilihan)
+Pilih bingkai (13 pilihan)
    ↓ Sentuh bingkai
 Kamera + hitung mundur 3 detik per foto
    ↓
@@ -209,7 +212,7 @@ Detail yang diperhatikan:
 
 ### Untuk tamu
 
-- Sepuluh bingkai siap pakai, tanpa perlu memilih filter.
+- Tiga belas bingkai siap pakai, tanpa perlu memilih filter.
 - Hitung mundur dan suara pemandu.
 - Pratinjau sebelum menyimpan.
 - Unduh JPEG kualitas tinggi.
@@ -245,7 +248,7 @@ Detail yang diperhatikan:
 │                             │
 │ index.html                  │
 │  ├─ js/config.js            │ teks acara
-│  ├─ js/templates.js         │ gambar 6 bingkai (canvas)
+│  ├─ js/templates.js         │ gambar 6 bingkai canvas + 7 bingkai referensi
 │  ├─ js/drive.js             │ upload + antrean IndexedDB
 │  └─ js/app.js               │ alur layar + kamera
 │                             │
