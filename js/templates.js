@@ -129,33 +129,45 @@
     /* ---------------- Referensi (bingkai dari gambar) ---------------- */
     {
       id: 'ref1', group: 'referensi', name: 'Referensi 1', ratio: '9:16',
-      desc: '1 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
-      palette: 'wine', camAspect: 1.5, bgImage: 'img/ref/frame1.png',
-      slots: [slot(0, 1200, 1080, 720, 0)]
+      desc: '2 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
+      palette: 'wine', camAspect: 4/3, bgImage: 'img/ref/ref1.png',
+      slots: [slot(0, 488, 1080, 259, 0), slot(0, 766, 1080, 447, 0)]
     },
     {
       id: 'ref2', group: 'referensi', name: 'Referensi 2', ratio: '9:16',
-      desc: '2 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
-      palette: 'wine', camAspect: 1.2, bgImage: 'img/ref/frame2.png',
-      slots: [slot(40, 40, 1010, 850, 16), slot(10, 1000, 990, 870, 16)]
+      desc: '3 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
+      palette: 'wine', camAspect: 4/3, bgImage: 'img/ref/ref2.png',
+      slots: [slot(125, 476, 818, 126, 12), slot(125, 759, 672, 70, 12), slot(137, 1444, 818, 143, 12)]
     },
     {
       id: 'ref3', group: 'referensi', name: 'Referensi 3', ratio: '9:16',
-      desc: '2 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
-      palette: 'wine', camAspect: 1.0, bgImage: 'img/ref/frame3.png',
-      slots: [slot(30, 0, 1030, 500, 12), slot(20, 580, 1040, 1210, 12)]
+      desc: '3 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
+      palette: 'wine', camAspect: 4/3, bgImage: 'img/ref/ref3.png',
+      slots: [slot(27, 30, 1027, 549, 12), slot(27, 615, 513, 415, 12), slot(27, 1353, 1027, 543, 12)]
     },
     {
       id: 'ref4', group: 'referensi', name: 'Referensi 4', ratio: '9:16',
-      desc: 'Kolase · dari referensi', w: 1080, h: 1920, scale: 1.5,
-      palette: 'wine', camAspect: 1.2, bgImage: 'img/ref/frame4.png',
-      slots: [
-        slot(40, 0, 490, 290, 12), slot(550, 0, 460, 60, 8),
-        slot(70, 380, 460, 380, 12), slot(550, 130, 520, 400, 12),
-        slot(30, 850, 500, 390, 12), slot(550, 610, 460, 400, 12),
-        slot(10, 1330, 520, 390, 12), slot(550, 1060, 500, 420, 12),
-        slot(70, 1790, 460, 130, 12), slot(550, 1570, 470, 350, 12)
-      ]
+      desc: '5 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
+      palette: 'wine', camAspect: 4/3, bgImage: 'img/ref/ref4.png',
+      slots: [slot(73, 32, 459, 429, 12), slot(73, 508, 459, 429, 12), slot(74, 980, 457, 434, 12), slot(75, 1454, 455, 126, 8), slot(73, 1584, 459, 304, 12)]
+    },
+    {
+      id: 'ref5', group: 'referensi', name: 'Referensi 5', ratio: '9:16',
+      desc: '2 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
+      palette: 'wine', camAspect: 4/3, bgImage: 'img/ref/ref5.png',
+      slots: [slot(74, 653, 443, 534, 12), slot(563, 225, 443, 428, 12)]
+    },
+    {
+      id: 'ref6', group: 'referensi', name: 'Referensi 6', ratio: '9:16',
+      desc: '4 foto · dari referensi', w: 1080, h: 1920, scale: 1.5,
+      palette: 'wine', camAspect: 4/3, bgImage: 'img/ref/ref6.png',
+      slots: [slot(203, 113, 303, 312, 12), slot(709, 664, 304, 242, 12), slot(201, 1209, 306, 356, 12), slot(201, 906, 460, 130, 8)]
+    },
+    {
+      id: 'ref7', group: 'referensi', name: 'Referensi 7', ratio: '16:9',
+      desc: '3 foto · dari referensi', w: 1920, h: 1080, scale: 1.0,
+      palette: 'wine', camAspect: 16/9, bgImage: 'img/ref/ref7.png',
+      slots: [slot(0, 211, 1920, 146, 0), slot(0, 388, 1920, 216, 0), slot(0, 665, 1920, 92, 0)]
     }
   ].map(tpl => Object.assign({}, tpl, { shots: tpl.slots.length }));
 
