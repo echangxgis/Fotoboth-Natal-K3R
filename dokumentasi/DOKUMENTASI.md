@@ -56,7 +56,7 @@ Semua bingkai digambar dengan canvas. Tidak ada file PNG bingkai, jadi tidak ada
 
 ## 3. Bingkai
 
-Enam bingkai dibagi dalam tiga kelompok. Tiga bingkai story menjadi prioritas karena paling sering dipakai untuk WhatsApp dan Instagram.
+Sepuluh bingkai tersedia: enam bingkai gambar canvas (story, cetak, persegi) dan empat bingkai referensi berbasis gambar. Tiga bingkai story menjadi prioritas karena paling sering dipakai untuk WhatsApp dan Instagram.
 
 ### 3.1 Story Utama
 
@@ -154,6 +154,21 @@ Satu foto besar di kiri, panel teks di kanan. Ukuran 1800 × 1200 piksel setara 
 
 Format serbaguna. Foto memenuhi bagian atas, teks di bawah, cocok untuk feed maupun cetak kecil.
 
+### 3.7 Bingkai referensi (berbasis gambar)
+
+Empat bingkai tambahan yang diambil dari referensi desain. Bingkai ini memakai gambar latar dari referensi dan lubang foto otomatis, sehingga desain asli tetap terjaga. Teks dan dekorasi sudah tertanam di gambar.
+
+![Referensi 1](img/bingkai-ref1.jpg) ![Referensi 2](img/bingkai-ref2.jpg)
+
+![Referensi 3](img/bingkai-ref3.jpg) ![Referensi 4](img/bingkai-ref4.jpg)
+
+| ID | Jumlah foto | Ukuran desain | Ukuran ekspor |
+|---|---|---|---|
+| `ref1` | 1 | 1080 × 1920 | 1620 × 2880 |
+| `ref2` | 2 | 1080 × 1920 | 1620 × 2880 |
+| `ref3` | 2 | 1080 × 1920 | 1620 × 2880 |
+| `ref4` | 10 | 1080 × 1920 | 1620 × 2880 |
+
 ---
 
 ## 4. Alur tamu
@@ -194,7 +209,7 @@ Detail yang diperhatikan:
 
 ### Untuk tamu
 
-- Enam bingkai siap pakai, tanpa perlu memilih filter.
+- Sepuluh bingkai siap pakai, tanpa perlu memilih filter.
 - Hitung mundur dan suara pemandu.
 - Pratinjau sebelum menyimpan.
 - Unduh JPEG kualitas tinggi.
