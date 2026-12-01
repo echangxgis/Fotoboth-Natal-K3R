@@ -30,9 +30,9 @@ window.PB_CONFIG = {
   startNote: 'Foto gratis. Pilih bingkai, berpose, lalu unduh hasilnya.',
 
   /* ---------- Pengiriman ke Google Drive ---------- */
-  endpoint: '',
-  token: '',
-  folderId: '',
+  endpoint: 'https://script.google.com/macros/s/AKfycbyfFR8RbrVLC4FfGKsbG6f7Tb_p_hBCHYpUJxqUaAnJ50c1i__haMVPzzb3JHLWTB0D/exec',
+  token: 'K3R-NATAL-2026',
+  folderId: '1FBmISboaulfdlvf4PwXuvd5x6xRA1oPu',
   codePrefix: 'K3R',
   autoResetMs: 60000,
 
